@@ -1,0 +1,54 @@
+# Tiny-VLA 默认配置
+# 架构参考 Physical Intelligence 的 π₀，但使用更小的开源模型以便本地实验
+
+model:
+  # --- 视觉编码器 (对应 π₀ 的 SigLIP ViT) ---
+  vision:
+    name: "google/siglip-base-patch16-224"  # ~86M 参数，HuggingFace 可直接下载
+    image_size: 224
+    freeze: true  # 初学者可先冻结视觉塔，只训练后续模块
+
+  # --- 语言骨干 (对应 π₀ 的 PaliGemma/Gemma 2B) ---
+  language:
+    name: "google/gemma-2-2b"  # 完整模式时使用；需 ~6GB 显存
+    max_text_length: 64
+    hidden_size: 2048
+    freeze: false
+    use_lite: true           # 初学者默认开启 Lite 模式，无需下载大模型
+    lite_hidden_size: 256
+    lite_num_layers: 4
+    lite_num_heads: 4
+
+  # --- 本体感知编码器 (关节位置、夹爪状态等) ---
+  proprio:
+    state_dim: 7          # [x, y, z, roll, pitch, yaw, gripper]
+    hidden_size: 256
+    num_layers: 2
+
+  # --- 动作专家 (对应 π₀ 的 Flow Matching Action Expert, ~300M) ---
+  action_expert:
+    hidden_size: 512
+    num_layers: 4
+    num_heads: 8
+    action_dim: 7
+    chunk_size: 16        # 一次预测 16 步动作 (action chunking)
+    flow_steps: 10        # 推理时 flow matching 迭代步数
+
+training:
+  batch_size: 8
+  learning_rate: 1.0e-4
+  num_epochs: 10
+  warmup_steps: 100
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  save_every: 500
+  log_every: 50
+
+data:
+  dataset_path: "data/toy_pick_place"
+  num_workers: 2
+  train_split: 0.9
+
+inference:
+  device: "auto"  # auto | cpu | cuda | mps
+  flow_steps: 10

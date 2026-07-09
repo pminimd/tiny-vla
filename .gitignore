@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# 环境
+.venv/
+venv/
+env/
+
+# 训练产物
+checkpoints/
+*.pt
+*.pth
+
+# 数据
+data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 系统
+.DS_Store
+
+# HuggingFace 缓存（可选保留）
+# .cache/

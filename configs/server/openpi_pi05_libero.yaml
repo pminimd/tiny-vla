@@ -1,0 +1,17 @@
+# openpi π₀.₅ 服务器训练配置（LIBERO 微调）
+# 需先: bash scripts/setup_openpi.sh（Linux + CUDA）
+# 训练: bash scripts/openpi_finetune.sh train pi05_libero --exp-name=server_exp
+
+openpi:
+  preset: pi05_libero
+  mode: local
+  device: cuda
+
+hardware:
+  profile: a100_80g
+  num_gpus: 1
+
+# JAX 训练环境变量（写入 shell 脚本）
+env:
+  XLA_PYTHON_CLIENT_MEM_FRACTION: "0.9"
+  CUDA_VISIBLE_DEVICES: "0"

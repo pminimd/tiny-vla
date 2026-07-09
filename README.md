@@ -242,6 +242,65 @@ bash scripts/openpi_finetune.sh compute-norm-stats pi05_libero
 bash scripts/openpi_finetune.sh train pi05_libero --exp-name=my_exp --overwrite
 ```
 
+## 服务器 GPU 训练（`server-gpu` 分支）
+
+面向 NVIDIA RTX 4090 / A100 / H100 的训练调优与仿真 pipeline。
+
+### 环境安装
+
+```bash
+git checkout server-gpu
+bash scripts/setup_server.sh              # 基础环境
+bash scripts/setup_server.sh --with-openpi  # 含 openpi CUDA 版
+```
+
+### GPU 档案
+
+| GPU | 显存 | 推荐配置 | batch_size | 模型 |
+|-----|------|----------|------------|------|
+| RTX 4090 | 24GB | `configs/server/rtx4090_siglip.yaml` | 32 | SigLIP + Lite |
+| A100 40GB | 40GB | `configs/server/a100_siglip.yaml` | 64 | SigLIP + Lite (更大) |
+| A100 80GB / H100 | 80GB | `configs/server/a100_gemma.yaml` | 16 | SigLIP + Gemma 2B |
+
+```bash
+python scripts/server_train.py --detect-gpu
+```
+
+### 训练流程
+
+```bash
+# 1. 无头仿真采集（Linux EGL 离屏渲染）
+python scripts/server_collect_sim.py --episodes 200
+
+# 2. 单卡训练
+python scripts/server_train.py --config configs/server/rtx4090_siglip.yaml
+python scripts/server_train.py --config configs/server/rtx4090_sim_fetch.yaml
+
+# 3. 多卡 DDP
+torchrun --standalone --nproc_per_node=4 scripts/server_train.py \
+    --config configs/server/a100_siglip.yaml
+
+# 4. 闭环评估
+python scripts/server_eval_sim.py \
+    --checkpoint checkpoints/server/rtx4090_sim_fetch/final.pt --render
+```
+
+### 服务器训练特性
+
+- **AMP 混合精度** — bf16/fp16 自动切换
+- **LR Warmup + Cosine** — 稳定收敛
+- **动作/本体归一化** — 训练时自动计算 `norm_stats.json`
+- **DDP 多卡** — `torchrun` 一键启动
+- **GPU 档案自动匹配** — 根据 `nvidia-smi` 选择 batch size
+
+### openpi π₀.₅ 服务器微调
+
+```bash
+bash scripts/openpi_finetune.sh compute-norm-stats pi05_libero
+XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 \
+  bash scripts/openpi_finetune.sh train pi05_libero --exp-name=server_exp --overwrite
+```
+
 ## 进阶
 
 - 换用 Gemma 2B：`configs/default.yaml` 中设 `language.use_lite: false`

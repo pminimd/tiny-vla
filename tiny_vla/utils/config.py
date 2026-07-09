@@ -71,6 +71,28 @@ class DataConfig:
     dataset_path: str = "data/toy_pick_place"
     num_workers: int = 2
     train_split: float = 0.9
+    norm_stats_path: str | None = None
+
+
+@dataclass
+class HardwareConfig:
+    profile: str = "auto"  # auto | rtx4090 | a100_40g | a100_80g | h100
+    auto_tune: bool = True
+    precision: str = "bf16"  # fp32 | bf16 | fp16
+    grad_accum_steps: int = 1
+    pin_memory: bool = True
+    compile_model: bool = False
+    num_gpus: int = 1
+
+
+@dataclass
+class SimConfig:
+    env_id: str = "FetchPickAndPlace-v4"
+    max_episode_steps: int = 50
+    policy: str = "heuristic"
+    num_episodes: int = 20
+    headless: bool = True
+    render_res: int = 480
 
 
 @dataclass
@@ -85,6 +107,8 @@ class Config:
     training: TrainingConfig = field(default_factory=TrainingConfig)
     data: DataConfig = field(default_factory=DataConfig)
     inference: InferenceConfig = field(default_factory=InferenceConfig)
+    hardware: HardwareConfig = field(default_factory=HardwareConfig)
+    sim: SimConfig = field(default_factory=SimConfig)
 
 
 def _dict_to_dataclass(cls: type, data: dict[str, Any]) -> Any:

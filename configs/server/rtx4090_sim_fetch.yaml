@@ -1,0 +1,60 @@
+# RTX 4090 — FetchPickAndPlace 仿真数据训练
+# 先采集: python scripts/server_collect_sim.py --episodes 200
+
+model:
+  vision:
+    name: "google/siglip-base-patch16-224"
+    image_size: 224
+    freeze: true
+
+  language:
+    use_lite: true
+    lite_hidden_size: 256
+    lite_num_layers: 4
+    lite_num_heads: 4
+    max_text_length: 64
+
+  proprio:
+    state_dim: 7
+    hidden_size: 256
+    num_layers: 2
+
+  action_expert:
+    hidden_size: 512
+    num_layers: 4
+    num_heads: 8
+    action_dim: 4
+    chunk_size: 16
+    flow_steps: 10
+
+training:
+  batch_size: 32
+  learning_rate: 2.0e-4
+  num_epochs: 30
+  warmup_steps: 200
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  save_every: 300
+  log_every: 30
+
+data:
+  dataset_path: "data/sim_fetch"
+  num_workers: 8
+  train_split: 0.9
+
+inference:
+  device: "cuda"
+  flow_steps: 10
+
+hardware:
+  profile: rtx4090
+  auto_tune: true
+  precision: bf16
+  pin_memory: true
+
+sim:
+  env_id: "FetchPickAndPlace-v4"
+  max_episode_steps: 50
+  policy: "heuristic"
+  num_episodes: 200
+  headless: true

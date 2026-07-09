@@ -39,6 +39,14 @@ openpi-remote = [
     "msgpack>=1.0.0",
     "openpi-client @ git+https://github.com/Physical-Intelligence/openpi.git#subdirectory=packages/openpi-client",
 ]
+# 服务器 GPU 训练与仿真（Linux + NVIDIA 4090/A100/H100）
+server = [
+    "mujoco>=3.1.0",
+    "gymnasium>=1.0.0",
+    "gymnasium-robotics>=1.4.0",
+    "imageio>=2.34.0",
+    "pyopengl>=3.1.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

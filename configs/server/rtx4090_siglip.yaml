@@ -1,0 +1,55 @@
+# RTX 4090 (24GB) — SigLIP + Lite Transformer
+# 适用: 本地 TinyVLA 训练、仿真数据采集后的微调
+
+model:
+  vision:
+    name: "google/siglip-base-patch16-224"
+    image_size: 224
+    freeze: true
+
+  language:
+    use_lite: true
+    lite_hidden_size: 256
+    lite_num_layers: 4
+    lite_num_heads: 4
+    max_text_length: 64
+
+  proprio:
+    state_dim: 7
+    hidden_size: 256
+    num_layers: 2
+
+  action_expert:
+    hidden_size: 512
+    num_layers: 4
+    num_heads: 8
+    action_dim: 7
+    chunk_size: 16
+    flow_steps: 10
+
+training:
+  batch_size: 32
+  learning_rate: 2.0e-4
+  num_epochs: 20
+  warmup_steps: 200
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  save_every: 500
+  log_every: 50
+
+data:
+  dataset_path: "data/toy_pick_place"
+  num_workers: 8
+  train_split: 0.9
+
+inference:
+  device: "cuda"
+  flow_steps: 10
+
+hardware:
+  profile: rtx4090
+  auto_tune: true
+  precision: bf16
+  grad_accum_steps: 1
+  pin_memory: true
+  compile_model: false

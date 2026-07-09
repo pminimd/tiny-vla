@@ -1,0 +1,53 @@
+# MacBook / Apple Silicon 仿真配置
+# 使用 Gymnasium FetchPickAndPlace，动作维度为 4（非玩具数据的 7）
+
+model:
+  vision:
+    name: "mock"
+    image_size: 224
+    freeze: false
+
+  language:
+    use_lite: true
+    lite_hidden_size: 256
+    lite_num_layers: 4
+    lite_num_heads: 4
+    max_text_length: 64
+
+  proprio:
+    state_dim: 7
+    hidden_size: 256
+    num_layers: 2
+
+  action_expert:
+    hidden_size: 512
+    num_layers: 4
+    num_heads: 8
+    action_dim: 4        # Fetch 环境: [dx, dy, dz, gripper]
+    chunk_size: 16
+    flow_steps: 10
+
+training:
+  batch_size: 8
+  learning_rate: 1.0e-4
+  num_epochs: 5
+  warmup_steps: 50
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  save_every: 200
+  log_every: 20
+
+data:
+  dataset_path: "data/sim_fetch"
+  num_workers: 0
+  train_split: 0.9
+
+inference:
+  device: "auto"
+  flow_steps: 10
+
+sim:
+  env_id: "FetchPickAndPlace-v4"
+  max_episode_steps: 50
+  policy: "heuristic"
+  num_episodes: 20

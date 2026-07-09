@@ -45,7 +45,11 @@ class LiteBackbone(nn.Module):
             batch_first=True,
             norm_first=True,
         )
-        self.transformer = nn.TransformerEncoder(encoder_layer, num_layers=num_layers)
+        self.transformer = nn.TransformerEncoder(
+            encoder_layer,
+            num_layers=num_layers,
+            enable_nested_tensor=False,
+        )
         self.pos_embed = nn.Parameter(torch.randn(1, max_seq_len, hidden_size) * 0.02)
         self.max_seq_len = max_seq_len
 

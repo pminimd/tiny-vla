@@ -74,7 +74,63 @@ python scripts/generate_toy_data.py --num-samples 200
 python examples/05_train_toy_task.py
 ```
 
-## 模块导读
+## macM4 分支：MacBook 仿真接入
+
+> 分支 `macM4` 专为 Apple Silicon（M1/M2/M3/M4）MacBook 开发，通过 MuJoCo + Gymnasium-Robotics 接入仿真，无需 NVIDIA GPU。
+
+### 安装仿真依赖
+
+```bash
+git checkout macM4
+pip install -e ".[mac]"
+```
+
+### 从仿真采集数据
+
+使用 `FetchPickAndPlace-v4`（7-DoF 机械臂抓取-放置），自动渲染相机图像并保存为 VLA 训练格式：
+
+```bash
+# 采集 20 回合（无 GUI，适合终端直接跑）
+python scripts/collect_sim_data.py --episodes 20
+
+# 预览一回合（导出 GIF，Mac 安全）
+python scripts/collect_sim_data.py --render
+
+# 交互式 3D 窗口（必须用 mjpython）
+mjpython scripts/collect_sim_data.py --viewer
+```
+
+输出目录 `data/sim_fetch/`：
+
+```
+data/sim_fetch/
+├── manifest.jsonl    # 每条样本: image, instruction, proprio, actions
+└── images/           # 224×224 仿真渲染图
+```
+
+### 用仿真数据训练
+
+```bash
+python examples/06_sim_train.py
+```
+
+配置文件 `configs/sim_fetch.yaml` 针对仿真环境调整了动作维度：
+
+| 字段 | 玩具数据 | 仿真数据 |
+|------|----------|----------|
+| `action_dim` | 7 | 4（dx, dy, dz, gripper） |
+| `proprio` | 末端位姿 + 夹爪 | 夹爪位置 + 物体位置 + 夹爪状态 |
+| `image` | 程序化方块图 | MuJoCo 渲染 |
+
+### 仿真模块结构
+
+| 文件 | 说明 |
+|------|------|
+| `tiny_vla/sim/fetch_env.py` | Gymnasium 环境封装 |
+| `tiny_vla/sim/policy.py` | 启发式采集策略 |
+| `tiny_vla/sim/collector.py` | 轨迹 → manifest 转换 |
+| `scripts/collect_sim_data.py` | 采集 CLI |
+
 
 建议按以下顺序阅读源码：
 
@@ -92,6 +148,7 @@ python examples/05_train_toy_task.py
 
 - `configs/lite.yaml` — 离线轻量模式，CPU 友好（推荐初学者）
 - `configs/default.yaml` — 使用 SigLIP + Lite Transformer，需联网下载视觉模型
+- `configs/sim_fetch.yaml` — macM4 分支仿真配置（FetchPickAndPlace，action_dim=4）
 
 关键超参数（与 π₀ 对应）：
 

@@ -43,6 +43,10 @@ hf_cache/
 third_party/openpi/
 .openpi_cache/
 
+# Isaac Lab
+third_party/IsaacLab/
+.isaac_cache/
+
 # Jupyter
 .ipynb_checkpoints/
 

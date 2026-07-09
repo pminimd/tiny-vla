@@ -1,0 +1,63 @@
+# A100 / H100 — Isaac Sim Lift-Cube 训练（更大 batch + backbone）
+
+model:
+  vision:
+    name: "google/siglip-base-patch16-224"
+    image_size: 224
+    freeze: true
+
+  language:
+    use_lite: true
+    lite_hidden_size: 512
+    lite_num_layers: 6
+    lite_num_heads: 8
+    max_text_length: 128
+
+  proprio:
+    state_dim: 32
+    hidden_size: 512
+    num_layers: 2
+
+  action_expert:
+    hidden_size: 768
+    num_layers: 6
+    num_heads: 8
+    action_dim: 8
+    chunk_size: 16
+    flow_steps: 10
+
+training:
+  batch_size: 64
+  learning_rate: 2.0e-4
+  num_epochs: 50
+  warmup_steps: 500
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  save_every: 500
+  log_every: 50
+
+data:
+  dataset_path: "data/isaac_lift_cube"
+  num_workers: 12
+  train_split: 0.9
+
+inference:
+  device: "cuda"
+  flow_steps: 10
+
+hardware:
+  profile: a100_80g
+  auto_tune: true
+  precision: bf16
+  pin_memory: true
+  compile_model: true
+
+isaac:
+  task: lift_cube
+  task_id: "Isaac-Lift-Cube-Franka-v0"
+  presets: "single_camera,rgb256"
+  enable_cameras: true
+  headless: true
+  device: "cuda:0"
+  num_episodes: 500
+  max_episode_steps: 100

@@ -96,6 +96,21 @@ class SimConfig:
 
 
 @dataclass
+class IsaacConfig:
+    """Isaac Sim / Isaac Lab 配置。"""
+
+    task: str = "lift_cube"
+    task_id: str = "Isaac-Lift-Cube-Franka-v0"
+    presets: str = "single_camera,rgb128"
+    enable_cameras: bool = True
+    headless: bool = True
+    device: str = "cuda:0"
+    num_envs: int = 1
+    num_episodes: int = 50
+    max_episode_steps: int = 100
+
+
+@dataclass
 class InferenceConfig:
     device: str = "auto"
     flow_steps: int = 10
@@ -109,6 +124,7 @@ class Config:
     inference: InferenceConfig = field(default_factory=InferenceConfig)
     hardware: HardwareConfig = field(default_factory=HardwareConfig)
     sim: SimConfig = field(default_factory=SimConfig)
+    isaac: IsaacConfig = field(default_factory=IsaacConfig)
 
 
 def _dict_to_dataclass(cls: type, data: dict[str, Any]) -> Any:

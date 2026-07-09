@@ -1,0 +1,63 @@
+# RTX 4090 — Isaac Sim Lift-Cube 训练
+# 先采集: ACCEPT_EULA=Y python scripts/server_collect_isaac.py --task lift_cube --episodes 200
+
+model:
+  vision:
+    name: "google/siglip-base-patch16-224"
+    image_size: 224
+    freeze: true
+
+  language:
+    use_lite: true
+    lite_hidden_size: 256
+    lite_num_layers: 4
+    lite_num_heads: 4
+    max_text_length: 64
+
+  proprio:
+    state_dim: 32
+    hidden_size: 256
+    num_layers: 2
+
+  action_expert:
+    hidden_size: 512
+    num_layers: 4
+    num_heads: 8
+    action_dim: 8        # Franka: 7 arm + 1 gripper
+    chunk_size: 16
+    flow_steps: 10
+
+training:
+  batch_size: 32
+  learning_rate: 2.0e-4
+  num_epochs: 30
+  warmup_steps: 200
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  save_every: 300
+  log_every: 30
+
+data:
+  dataset_path: "data/isaac_lift_cube"
+  num_workers: 8
+  train_split: 0.9
+
+inference:
+  device: "cuda"
+  flow_steps: 10
+
+hardware:
+  profile: rtx4090
+  auto_tune: true
+  precision: bf16
+  pin_memory: true
+
+isaac:
+  task: lift_cube
+  task_id: "Isaac-Lift-Cube-Franka-v0"
+  presets: "single_camera,rgb128"
+  enable_cameras: true
+  headless: true
+  device: "cuda:0"
+  num_episodes: 200
+  max_episode_steps: 100

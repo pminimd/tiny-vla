@@ -4,15 +4,18 @@
 # 用法:
 #   bash scripts/setup_server.sh
 #   bash scripts/setup_server.sh --with-openpi   # 同时安装 openpi CUDA 版
+#   bash scripts/setup_isaac.sh                  # 安装 Isaac Sim + Isaac Lab
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WITH_OPENPI=false
+WITH_ISAAC=false
 
 for arg in "$@"; do
   case "$arg" in
     --with-openpi) WITH_OPENPI=true ;;
+    --with-isaac) WITH_ISAAC=true ;;
   esac
 done
 
@@ -48,6 +51,12 @@ if [ "$WITH_OPENPI" = true ]; then
   fi
 fi
 
+# 可选: 安装 Isaac Sim + Isaac Lab
+if [ "$WITH_ISAAC" = true ]; then
+  echo "==> 安装 Isaac Sim + Isaac Lab ..."
+  bash "$ROOT/scripts/setup_isaac.sh"
+fi
+
 echo ""
 echo "==> 安装完成！"
 echo ""
@@ -69,3 +78,8 @@ echo "  python scripts/server_eval_sim.py --checkpoint checkpoints/server/rtx409
 echo ""
 echo "  # 5. openpi π₀.₅ 微调"
 echo "  bash scripts/openpi_finetune.sh train pi05_libero --exp-name=server_exp --overwrite"
+echo ""
+echo "  # 6. Isaac Sim 仿真"
+echo "  bash scripts/setup_isaac.sh"
+echo "  ACCEPT_EULA=Y python scripts/server_collect_isaac.py --task lift_cube --episodes 200"
+echo "  python scripts/server_train.py --config configs/server/rtx4090_isaac_lift.yaml"

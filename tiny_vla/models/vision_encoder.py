@@ -20,6 +20,16 @@ import torch.nn as nn
 from transformers import AutoModel, AutoProcessor
 
 
+def _vision_hidden_size(model) -> int:
+    """从视觉模型配置中读取 hidden size（兼容 SigLIP 等结构）。"""
+    config = model.config
+    if hasattr(config, "vision_config"):
+        return config.vision_config.hidden_size
+    if hasattr(config, "hidden_size"):
+        return config.hidden_size
+    raise AttributeError(f"Cannot infer vision hidden_size from {type(config).__name__}")
+
+
 class VisionEncoder(nn.Module):
     """基于 SigLIP 的视觉编码器封装。
 
@@ -37,7 +47,7 @@ class VisionEncoder(nn.Module):
         super().__init__()
         self.model_name = model_name
         self.backbone = AutoModel.from_pretrained(model_name)
-        self.hidden_size = self.backbone.config.hidden_size  # SigLIP-base: 768
+        self.hidden_size = _vision_hidden_size(self.backbone)  # SigLIP-base: 768
 
         # 可选：将视觉维度投影到语言模型维度
         self.proj: nn.Linear | None = None

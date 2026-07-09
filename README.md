@@ -57,6 +57,7 @@ python examples/05_train_toy_task.py   # 训练约 1-3 分钟 (CPU)
 ### 3. 使用 SigLIP 视觉塔（更接近 π₀）
 
 ```bash
+# 中国大陆使用前运行export HF_ENDPOINT=https://hf-mirror.com
 # 首次运行会下载 google/siglip-base-patch16-224 (~350MB)
 python -c "
 from tiny_vla import TinyVLA

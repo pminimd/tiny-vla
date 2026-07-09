@@ -33,6 +33,12 @@ mac = [
     "gymnasium-robotics>=1.4.0",
     "imageio>=2.34.0",
 ]
+# openpi 远程推理（Mac 无 GPU 时连接 policy server）
+openpi-remote = [
+    "websockets>=13.0",
+    "msgpack>=1.0.0",
+    "openpi-client @ git+https://github.com/Physical-Intelligence/openpi.git#subdirectory=packages/openpi-client",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

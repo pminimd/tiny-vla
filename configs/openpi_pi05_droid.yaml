@@ -1,0 +1,25 @@
+# openpi π₀.₅ 集成配置
+# 用法: OpenPIPolicy.from_config("configs/openpi_pi05_droid.yaml")
+
+openpi:
+  # 预设名称，见 OpenPIPolicy.list_presets()
+  preset: pi05_droid
+
+  # 推理模式: local（本地加载模型）| remote（连接 GPU 服务器）
+  mode: local
+
+  # 设备: auto | cuda | cpu | mps
+  # 注意: π₀.₅ 约 3B 参数，本地推理建议 ≥8GB 显存；Mac 推荐 mode=remote
+  device: auto
+
+  # 可选：覆盖默认 checkpoint 路径（支持 gs:// 或本地路径）
+  # checkpoint: gs://openpi-assets/checkpoints/pi05_droid
+
+  # 可选：当观测 dict 无 prompt 字段时注入默认指令
+  default_prompt: null
+
+  # 远程推理配置（mode=remote 时生效）
+  remote:
+    host: localhost
+    port: 8000
+    api_key: null

@@ -1,0 +1,11 @@
+# openpi 远程推理模式（Mac 无 NVIDIA GPU 时推荐）
+# 先在 GPU 机器上启动: bash scripts/openpi_serve.sh pi05_droid
+# 再运行: python examples/07_openpi_infer.py --config configs/openpi_remote.yaml
+
+openpi:
+  preset: pi05_droid
+  mode: remote
+  remote:
+    host: localhost
+    port: 8000
+    api_key: null

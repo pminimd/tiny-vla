@@ -164,6 +164,8 @@ action_expert:
 
 ## 推理 API
 
+### 教学向：自有 TinyVLA
+
 ```python
 from tiny_vla.inference import VLAPolicy
 from PIL import Image
@@ -175,6 +177,69 @@ actions = policy.get_action(
     proprio_state=[0, 0, 0.5, 0, 0, 0, 1.0],
 )
 # actions.shape = (16, 7)
+```
+
+### 方案 B：openpi π₀.₅（SOTA 预训练模型）
+
+接入 [Physical Intelligence openpi](https://github.com/Physical-Intelligence/openpi)，直接加载 π₀.₅ 预训练权重。
+
+**安装**
+
+```bash
+bash scripts/setup_openpi.sh          # 克隆 openpi 到 third_party/ 并安装
+pip install -e ".[openpi-remote]"     # 远程推理客户端（Mac 推荐）
+```
+
+**本地推理**（需 NVIDIA GPU ≥8GB 显存）
+
+```bash
+python examples/07_openpi_infer.py --preset pi05_droid --dry-run
+```
+
+```python
+from tiny_vla.inference import OpenPIPolicy
+from tiny_vla.inference.observations import build_droid_observation
+
+policy = OpenPIPolicy.from_preset("pi05_droid")
+obs = build_droid_observation(
+    exterior_image="scene.png",
+    wrist_image="wrist.png",
+    joint_position=[0.0] * 7,
+    gripper_position=[0.5],
+    prompt="pick up the fork",
+)
+result = policy.infer(obs)
+actions = result["actions"]  # shape: (horizon, action_dim)
+```
+
+**远程推理**（Mac / 无 GPU 推荐）
+
+```bash
+# GPU 机器上启动 server
+bash scripts/openpi_serve.sh pi05_droid
+
+# 本地连接
+python examples/07_openpi_infer.py --config configs/openpi_remote.yaml --dry-run
+```
+
+**可用预设**
+
+| Preset | 平台 | 说明 |
+|--------|------|------|
+| `pi05_droid` | DROID Franka | π₀.₅，语言跟随强（推荐） |
+| `pi05_libero` | LIBERO | π₀.₅，仿真 benchmark SOTA |
+| `pi0_droid` | DROID | π₀ 基线 |
+| `pi0_aloha_towel` | ALOHA | 折毛巾任务 |
+
+```bash
+python examples/07_openpi_infer.py --list-presets
+```
+
+**微调**
+
+```bash
+bash scripts/openpi_finetune.sh compute-norm-stats pi05_libero
+bash scripts/openpi_finetune.sh train pi05_libero --exp-name=my_exp --overwrite
 ```
 
 ## 进阶

@@ -39,6 +39,10 @@ data/
 .cache/
 hf_cache/
 
+# openpi
+third_party/openpi/
+.openpi_cache/
+
 # Jupyter
 .ipynb_checkpoints/
 
